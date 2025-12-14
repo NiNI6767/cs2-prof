@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="uk">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Профіль користувача - Темна Тема</title>
+        <style>
+            /* --- СТИЛІ ТЕМНОЇ ТЕМИ --- */
+            :root {
+                --bg-color: #121212;
+                --card-color: #1e1e1e;
+                --text-color: #ffffff;
+                --secondary-text: #b0b0b0;
+                --accent-color: #bb86fc; /* Фіолетовий акцент для кнопок/рамок */
+                --input-bg: #333333;
+                --hover-color: #383838;
+            }
+
+            body {
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                background-color: var(--bg-color);
+                margin: 0;
+                color: var(--text-color);
+            }
+
+            .profile-card {
+                background: var(--card-color);
+                padding: 40px;
+                border-radius: 16px;
+                box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+                text-align: center;
+                width: 350px;
+            }
+
+            /* Іконка та Завантаження */
+            .profile-icon-container {
+                position: relative;
+                width: 120px;
+                height: 120px;
+                margin: 0 auto 25px;
+                cursor: pointer;
+                border-radius: 50%;
+                overflow: hidden;
+                background-color: var(--input-bg);
+                border: 4px solid var(--accent-color);
+                transition: border-color 0.3s;
+            }
+
+            .profile-icon-container:hover {
+                border-color: #cf9cff;
+            }
+
+            #profile-image {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+            .upload-overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.7);
+                color: white;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                opacity: 0;
+                transition: opacity 0.3s;
+                font-size: 0.8em;
+                pointer-events: none;
+            }
+
+            .profile-icon-container:hover .upload-overlay {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            #file-input {
+                display: none;
+            }
+
+            /* Текстові поля */
+            .editable-text {
+                background-color: transparent;
+                color: var(--text-color);
+                border: none;
+                text-align: center;
+                font-weight: 600;
+                font-size: 1.6em;
+                margin: 8px 0;
+                width: 100%;
+                padding: 8px;
+                border-radius: 8px;
+                transition: background-color 0.3s;
+            }
+
+            .editable-text:hover:not([readonly]) {
+                background-color: var(--hover-color);
+            }
+
+            .editable-text[readonly]:hover {
+                background-color: var(
+                    --hover-color
+                ); /* Позначка, що можна клікнути */
+            }
+
+            .editable-text:focus {
+                outline: 2px solid var(--accent-color);
+                background-color: var(--input-bg);
+            }
+
+            .username {
+                font-size: 1.1em;
+                color: var(--secondary-text);
+                font-weight: 400;
+            }
+
+            /* Кнопка Зберегти */
+            #save-button {
+                background-color: var(--accent-color);
+                color: var(--bg-color);
+                border: none;
+                padding: 10px 20px;
+                margin-top: 20px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 1.1em;
+                font-weight: bold;
+                transition:
+                    background-color 0.3s,
+                    transform 0.1s;
+                width: 100%;
+            }
+
+            #save-button:hover {
+                background-color: #d1b4f8;
+            }
+
+            #save-button:active {
+                transform: scale(0.98);
+            }
+
+            /* Повідомлення про збереження */
+            .notification {
+                position: fixed;
+                bottom: 30px;
+                background-color: #4caf50; /* Зелений */
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                opacity: 0;
+                transition:
+                    opacity 0.5s,
+                    transform 0.5s;
+                transform: translateY(100px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+                z-index: 1000;
+            }
+
+            .notification.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="profile-card">
+            <label for="file-input" class="profile-icon-container">
+                <img
+                    id="profile-image"
+                    src="https://via.placeholder.com/120/bb86fc/1e1e1e?text=USER"
+                    alt="Іконка Профілю"
+                />
+                <div class="upload-overlay">Завантажити</div>
+                <input type="file" id="file-input" accept="image/*" />
+            </label>
+
+            <div class="profile-info">
+                <input
+                    type="text"
+                    id="nickname"
+                    class="editable-text"
+                    value="Nickname"
+                    title="Натисніть, щоб змінити нікнейм"
+                    readonly
+                />
+                <input
+                    type="text"
+                    id="username"
+                    class="editable-text username"
+                    value="@username"
+                    title="Натисніть, щоб змінити username"
+                    readonly
+                />
+            </div>
+
+            <button id="save-button">Зберегти Зміни</button>
+        </div>
+
+        <div id="save-notification" class="notification">
+            ✅ Зміни успішно збережено!
+        </div>
+
+        <script>
+            // Функція для генерації випадкових 4 цифр
+            function generateRandom4Digits() {
+                return Math.floor(1000 + Math.random() * 9000).toString();
+            }
+
+            // Елементи DOM
+            const randomDigits = generateRandom4Digits();
+            const nicknameInput = document.getElementById("nickname");
+            const usernameInput = document.getElementById("username");
+            const fileInput = document.getElementById("file-input");
+            const profileImage = document.getElementById("profile-image");
+            const saveButton = document.getElementById("save-button");
+            const notification = document.getElementById("save-notification");
+
+            // Встановлення початкових рандомних значень
+            nicknameInput.value = randomDigits;
+            usernameInput.value = "@" + randomDigits;
+
+            // Функція для увімкнення та вимкнення редагування
+            function toggleEdit(inputElement, enable) {
+                inputElement.readOnly = !enable;
+                // Колір фону при редагуванні
+                inputElement.style.backgroundColor = enable
+                    ? "var(--input-bg)"
+                    : "transparent";
+                if (enable) {
+                    inputElement.focus();
+                }
+            }
+
+            // Обробники подій для редагування тексту
+            [nicknameInput, usernameInput].forEach((input) => {
+                input.addEventListener("click", () => toggleEdit(input, true));
+                input.addEventListener("blur", () => {
+                    // Спеціальна логіка для username: перевірка наявності '@'
+                    if (
+                        input.id === "username" &&
+                        !input.value.startsWith("@") &&
+                        input.value.trim() !== ""
+                    ) {
+                        input.value =
+                            "@" + input.value.trim().replace(/^@+/, ""); // Додає '@' і видаляє зайві
+                    } else if (
+                        input.id === "username" &&
+                        input.value.trim() === ""
+                    ) {
+                        input.value = "@";
+                    }
+                    toggleEdit(input, false);
+                });
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        input.blur(); // Викликає blur, що вимикає редагування
+                    }
+                });
+            });
+
+            // Обробник подій для завантаження зображення
+            fileInput.addEventListener("change", (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        profileImage.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Обробник подій для кнопки "Зберегти"
+            saveButton.addEventListener("click", () => {
+                // Тут ви могли б відправити дані на сервер (fetch/axios)
+
+                // 1. Показати сповіщення
+                notification.classList.add("show");
+
+                // 2. Сховати сповіщення через 3 секунди
+                setTimeout(() => {
+                    notification.classList.remove("show");
+                }, 3000);
+
+                // 3. Зняти фокус з усіх полів на випадок, якщо користувач натиснув "Зберегти" під час редагування
+                nicknameInput.blur();
+                usernameInput.blur();
+            });
+        </script>
+    </body>
+</html>
